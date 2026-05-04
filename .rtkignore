@@ -1,0 +1,22 @@
+# Folder Sistem & Library (Paling penting biar gak boros token)
+.git/
+node_modules/
+vendor/
+
+# File Database (Hati-hati, file .sql biasanya gede banget!)
+*.sql
+kasep_db.sql
+
+# Konfigurasi RTK (Biar gak ikut kebaca sama dirinya sendiri)
+.rtk.ts
+.rtkignore
+
+# Folder Temp & OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Folder lain yang isinya aset doang
+public/fonts/
+public/images/
