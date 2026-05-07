@@ -286,7 +286,7 @@
                   <th style="padding: 0.75rem 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--glass-border);">Tgl Lahir</th>
                   <th style="padding: 0.75rem 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--glass-border);">L/P</th>
                   <th style="padding: 0.75rem 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--glass-border);">Nama Ortu</th>
-                  <th style="padding: 0.75rem 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--glass-border);">Alamat</th>
+                  <th style="padding: 0.75rem 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--glass-border);">Lingkungan</th>
                   <th style="padding: 0.75rem 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--glass-border); text-align: center;">Aksi</th>
                 </tr>
               </thead>
@@ -492,7 +492,7 @@
             <td style="padding: 1rem; color: var(--text-secondary);">${tglLahir}</td>
             <td style="padding: 1rem; color: var(--text-secondary);">${b.jenis_kelamin === 'Laki-laki' ? 'L' : 'P'}</td>
             <td style="padding: 1rem; color: var(--text-secondary);">${b.nama_ortu}</td>
-            <td style="padding: 1rem; color: var(--text-secondary); font-size: 0.85rem;">${b.alamat || '-'}</td>
+            <td style="padding: 1rem; color: var(--text-secondary); font-size: 0.85rem;">${b.lingkungan || '-'}</td>
             <td style="padding: 1rem; text-align: center;">
               <button class="btn-choose" onclick="openModal('${b.id_balita}', '${b.nama_balita}')">
                 Pilih

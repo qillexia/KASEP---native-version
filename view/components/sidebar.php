@@ -22,7 +22,7 @@
     <li data-role="admin,kader"><a href="kuis-kader.php">Kelola Kuis</a></li>
     <li data-role="ortua"><a href="kuis-play.php">Mulai Kuis (Ortu)</a></li>
     <li data-role="admin,kader,kades,ortua"><a href="kelola-akun.php">Kelola Akun</a></li>
-    <li data-role="admin,kader,kades"><a href="#">Laporan Posyandu</a></li>
+    <li data-role="admin,kader,kades"><a href="laporan-posyandu.php">Laporan Posyandu</a></li>
   </ul>
 
   <div class="sidebar-footer">
@@ -30,9 +30,28 @@
   </div>
 </aside>
 
+<!-- Mobile Toggle & Overlay -->
+<div class="mobile-toggle" id="mobileToggle">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <script>
   // Simple Role-Based Navigation Filter
   document.addEventListener("DOMContentLoaded", () => {
+    const sidebar = document.getElementById("kasepSidebar");
+    const toggle = document.getElementById("mobileToggle");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    // Hamburger Toggle Logic
+    const toggleSidebar = () => {
+      sidebar.classList.toggle("active");
+      overlay.classList.toggle("active");
+    };
+
+    if(toggle) toggle.addEventListener("click", toggleSidebar);
+    if(overlay) overlay.addEventListener("click", toggleSidebar);
+
     const userStr = localStorage.getItem("kasep_user");
     if (userStr) {
       const user = JSON.parse(userStr);
@@ -52,8 +71,10 @@
       links.forEach(link => {
         if (link.getAttribute("href") === currentPath) {
           link.classList.add("active");
-        } else {
-          link.classList.remove("active");
+          // Close sidebar on mobile after clicking (if needed)
+          link.addEventListener("click", () => {
+            if(window.innerWidth <= 768) toggleSidebar();
+          });
         }
       });
     } else {

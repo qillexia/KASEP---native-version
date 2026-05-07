@@ -168,34 +168,31 @@
       }
       .zen-dropdown-menu {
           position: absolute;
-          top: calc(100% + 8px);
+          top: calc(100% + 12px);
           left: 0;
           width: 100%;
-          background: var(--glass-bg);
-          backdrop-filter: blur(16px);
+          background: rgba(255, 255, 255, 0.98);
+          backdrop-filter: blur(20px);
           border: 1px solid var(--glass-border);
-          border-radius: 6px;
+          border-radius: 14px;
           padding: 0.5rem;
+          z-index: 1000;
+          box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+          
+          /* Smooth Animation Setup */
           opacity: 0;
           visibility: hidden;
-          transform: translateY(-10px);
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-          max-height: 200px;
+          transform: translateY(-10px) scale(0.95);
+          transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+          pointer-events: none;
+          max-height: 250px;
           overflow-y: auto;
-          z-index: 999;
-      }
-      .zen-dropdown-menu::-webkit-scrollbar {
-          width: 4px;
-      }
-      .zen-dropdown-menu::-webkit-scrollbar-thumb {
-          background: rgba(16, 185, 129, 0.3);
-          border-radius: 10px;
       }
       .zen-dropdown.active .zen-dropdown-menu {
           opacity: 1;
           visibility: visible;
-          transform: translateY(0);
+          transform: translateY(0) scale(1);
+          pointer-events: all;
       }
       .zen-option {
           padding: 0.8rem 1rem;
@@ -216,33 +213,27 @@
           font-weight: 600;
       }
 
-      .card-title {
-          position: relative;
-          font-size: 1rem;
-          font-weight: 700;
-          margin-bottom: 1rem;
-          display: flex;
-          align-items: center;
-          padding-left: 0.85rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--text-primary);
+      /* Animations */
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
       }
-      .card-title::before {
-          content: "";
-          position: absolute;
-          left: 0;
-          width: 3px;
-          height: 16px;
-          background: var(--primary);
-          border-radius: 2px;
-          box-shadow: 0 0 8px var(--primary);
+      
+      @keyframes spin {
+        to { transform: rotate(360deg); }
       }
+
       .glass-panel {
-          padding-left: 1.5rem !important;
+        animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
       }
-      .card-title {
-          margin-left: -0.85rem; /* Symmetrical left alignment with labels */
+      .dashboard-layout-main > .glass-panel:nth-child(1) { animation-delay: 0.1s; }
+      .dashboard-layout-main > .glass-panel:nth-child(2) { animation-delay: 0.3s; }
+      
+      table tr {
+        transition: all 0.2s ease;
+      }
+      table tr:hover {
+        background: rgba(16, 185, 129, 0.02) !important;
       }
 
       /* Modal Styles */
@@ -358,9 +349,20 @@
                   <input type="text" id="namaOrtu" class="glass-input" required placeholder="Masukkan nama ibu/ayah" />
                 </div>
                 <div class="form-group">
-                  <label for="alamat">Alamat (Dusun/Lingkungan)</label>
-                  <input type="text" id="alamat" class="glass-input" required placeholder="Masukan nama dusun" />
+                  <label>Lingkungan (Dusun)</label>
+                  <div class="zen-dropdown" id="dropdownLingkungan">
+                    <div class="zen-dropdown-trigger">
+                      <span class="selected-text" id="selectedLingkungan">Pilih Lingkungan</span>
+                      <span class="arrow">▼</span>
+                    </div>
+                    <div class="zen-dropdown-menu">
+                      <div class="zen-option" data-value="Lingkungan Subur">Lingkungan Subur</div>
+                      <div class="zen-option" data-value="Lingkungan Mukti">Lingkungan Mukti</div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="lingkungan" required />
                 </div>
+                <input type="hidden" id="alamat" value="Kel. Windusengkahan" />
               </div>
               <div style="display: flex; gap: 1rem; margin-top: 1rem;">
                 <button type="submit" class="btn btn-primary" id="btnSubmit">Simpan Data</button>
@@ -371,7 +373,35 @@
 
           <!-- Tabel Data Balita -->
           <div class="glass-panel" style="padding: 1.5rem; overflow-x: auto;">
-            <h3 class="card-title" style="margin-bottom: 1rem">Tabel Data Balita</h3>
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; gap: 1rem;">
+              <div>
+                <h3 class="card-title" style="margin-bottom: 0.5rem">Tabel Data Balita</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Kelola informasi balita di Desa Windusengkahan</p>
+              </div>
+              
+              <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                <div style="min-width: 220px;">
+                  <label style="display:block; font-size: 0.65rem; font-weight:800; color:var(--text-secondary); text-transform:uppercase; margin-bottom:0.4rem; letter-spacing: 0.05em;">Cari Nama</label>
+                  <input type="text" id="searchBalita" class="glass-input" placeholder="Ketik nama balita..." style="height: 42px;" />
+                </div>
+                
+                <div style="min-width: 200px;">
+                  <label style="display:block; font-size: 0.65rem; font-weight:800; color:var(--text-secondary); text-transform:uppercase; margin-bottom:0.4rem; letter-spacing: 0.05em;">Lingkungan</label>
+                  <div class="zen-dropdown" id="filterLingkungan">
+                    <div class="zen-dropdown-trigger" style="height: 42px;">
+                      <span class="selected-text">Semua Wilayah</span>
+                      <span class="arrow">▼</span>
+                    </div>
+                    <div class="zen-dropdown-menu">
+                      <div class="zen-option selected" data-value="all">Semua Wilayah</div>
+                      <div class="zen-option" data-value="Lingkungan Subur">Lingkungan Subur</div>
+                      <div class="zen-option" data-value="Lingkungan Mukti">Lingkungan Mukti</div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="filterLingkunganVal" value="all" />
+                </div>
+              </div>
+            </div>
             <table>
               <thead>
                 <tr>
@@ -380,7 +410,7 @@
                   <th>Tgl Lahir</th>
                   <th>L/P</th>
                   <th>Nama Ortu</th>
-                  <th>Alamat</th>
+                  <th>Lingkungan</th>
                   <th style="text-align: center;">QR</th>
                   <th style="text-align: center;">Aksi</th>
                 </tr>
@@ -534,44 +564,75 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         initZenDropdown('dropdownJenisKelamin', 'jenisKelamin');
+        initZenDropdown('dropdownLingkungan', 'lingkungan');
+        initZenDropdown('filterLingkungan', 'filterLingkunganVal', (val) => {
+            loadDataBalitaTable(val);
+        });
         initZenDatePicker('datepickerTglLahir', 'tglLahir');
         loadDataBalitaTable();
+        
+        // Search functionality
+        document.getElementById('searchBalita').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#balitaTableBody tr');
+            rows.forEach(row => {
+                const name = row.cells[1].textContent.toLowerCase();
+                row.style.display = name.includes(term) ? '' : 'none';
+            });
+        });
       });
 
-      async function loadDataBalitaTable() {
+      async function loadDataBalitaTable(filter = 'all') {
+        const tbody = document.getElementById("balitaTableBody");
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 4rem;">
+            <div style="display:inline-block; width: 40px; height: 40px; border: 3px solid rgba(16,185,129,0.1); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+            <p style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.9rem;">Memuat data balita...</p>
+          </td></tr>`;
+        }
+
         try {
-          const response = await fetch("../api/balita.php");
+          const response = await fetch(`../api/balita.php?lingkungan=${filter}`);
           if (response.ok) {
             const data = await response.json();
-            const tbody = document.getElementById("balitaTableBody");
             if (tbody) {
               tbody.innerHTML = "";
-              data.forEach((b) => {
+              if (data.length === 0) {
+                 tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 3rem; color: var(--text-secondary);">Tidak ada data balita ditemukan</td></tr>';
+                 return;
+              }
+              
+              data.forEach((b, i) => {
                 const tr = document.createElement("tr");
 
                 const dateObj = new Date(b.tgl_lahir);
                 const tglLahir = `${dateObj.getDate().toString().padStart(2, '0')}/${(dateObj.getMonth() + 1).toString().padStart(2, '0')}/${dateObj.getFullYear()}`;
 
-                // Escape single quotes for JS onclick handlers
-                const escapedName = b.nama_balita.replace(/'/g, "\\'");
-                const escapedOrtu = b.nama_ortu.replace(/'/g, "\\'");
+                const escapedName = (b.nama_balita || '').replace(/'/g, "\\'");
+                const escapedOrtu = (b.nama_ortu || '').replace(/'/g, "\\'");
                 const escapedAlamat = (b.alamat || '').replace(/'/g, "\\'");
+                const escapedLingkungan = (b.lingkungan || '').replace(/'/g, "\\'");
+
+                tr.style.animation = `fadeInUp 0.5s ease backwards ${0.1 + (i * 0.05)}s`;
 
                 tr.innerHTML = `
                   <td>${b.id_balita || '-'}</td>
-                  <td style="font-weight: 500;">${b.nama_balita || '-'}</td>
+                  <td style="font-weight: 700; color: var(--text-primary);">${b.nama_balita || '-'}</td>
                   <td>${tglLahir}</td>
-                  <td>${b.jenis_kelamin === 'Laki-laki' ? 'L' : 'P'}</td>
+                  <td><span style="padding: 2px 8px; background: rgba(255,255,255,0.05); border-radius: 4px;">${b.jenis_kelamin === 'Laki-laki' ? 'L' : 'P'}</span></td>
                   <td>${b.nama_ortu || '-'}</td>
-                  <td>${b.alamat || '-'}</td>
+                  <td><span style="font-size: 0.8rem; padding: 4px 10px; background: rgba(16, 185, 129, 0.1); color: var(--primary); border-radius: 20px; font-weight: 600;">${b.lingkungan || '-'}</span></td>
                   <td style="text-align: center;">
-                    <button class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; background: rgba(16, 185, 129, 0.2); color: #34d399;" onclick="showQR(${b.id_balita}, '${escapedName}')">
+                    <button class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; background: rgba(16, 185, 129, 0.1); color: var(--primary); border: 1px solid rgba(16,185,129,0.2);" onclick="showQR(${b.id_balita}, '${escapedName}')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                       QR
                     </button>
                   </td>
                   <td style="text-align: center;">
-                    <button class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background: rgba(59, 130, 246, 0.2); color: #60a5fa;" onclick="editBalita(${b.id_balita}, '${escapedName}', '${b.tgl_lahir}', '${b.jenis_kelamin}', '${escapedOrtu}', '${escapedAlamat}')">Edit</button>
-                    <button class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.2); color: #f87171; margin-left: 0.5rem;" onclick="hapusBalita(${b.id_balita}, '${escapedName}')">Hapus</button>
+                    <div style="display: flex; gap: 0.5rem; justify-content: center;">
+                      <button class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(96,165,250,0.2);" onclick="editBalita(${b.id_balita}, '${escapedName}', '${b.tgl_lahir}', '${b.jenis_kelamin}', '${escapedOrtu}', '${escapedAlamat}', '${escapedLingkungan}')">Edit</button>
+                      <button class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.2);" onclick="hapusBalita(${b.id_balita}, '${escapedName}')">Hapus</button>
+                    </div>
                   </td>
                 `;
                 tbody.appendChild(tr);
@@ -641,11 +702,12 @@
           tgl_lahir: document.getElementById('tglLahir').value,
           jenis_kelamin: document.getElementById('jenisKelamin').value,
           nama_ortu: document.getElementById('namaOrtu').value,
-          alamat: document.getElementById('alamat').value
+          alamat: document.getElementById('alamat').value,
+          lingkungan: document.getElementById('lingkungan').value,
+          action: document.getElementById('formAction').value
         };
 
-        if (action === 'update') {
-          payload.action = 'update';
+        if (payload.action === 'update') {
           payload.id_balita = document.getElementById('balitaId').value;
         }
 
@@ -670,7 +732,7 @@
         }
       });
 
-      function editBalita(id, nama, tgl, jk, ortu, alamat) {
+      function editBalita(id, nama, tgl, jk, ortu, alamat, lingkungan) {
         document.getElementById('formTitle').textContent = "Edit Data Balita";
         document.getElementById('formAction').value = "update";
         document.getElementById('balitaId').value = id;
@@ -681,6 +743,8 @@
         zenDropdowns['jenisKelamin'].updateUI(jk);
         document.getElementById('namaOrtu').value = ortu;
         document.getElementById('alamat').value = alamat;
+        document.getElementById('lingkungan').value = lingkungan;
+        zenDropdowns['lingkungan'].updateUI(lingkungan);
         
         document.getElementById('btnSubmit').textContent = "Simpan Perubahan";
         btnCancel.style.display = "inline-flex";
@@ -696,6 +760,7 @@
         document.getElementById('balitaId').value = "";
         zenDropdowns['tglLahir'].updateUI("");
         zenDropdowns['jenisKelamin'].updateUI("");
+        zenDropdowns['lingkungan'].updateUI("");
         document.getElementById('btnSubmit').textContent = "Simpan Data";
         btnCancel.style.display = "none";
       }

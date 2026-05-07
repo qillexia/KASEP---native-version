@@ -5,7 +5,13 @@ require_once "../config/database.php";
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
-    $result = $conn->query("SELECT * FROM balita ORDER BY nama_balita ASC");
+    $lingkungan = $_GET['lingkungan'] ?? 'all';
+    $where = "";
+    if ($lingkungan !== 'all') {
+        $where = " WHERE lingkungan = '" . $conn->real_escape_string($lingkungan) . "'";
+    }
+    
+    $result = $conn->query("SELECT * FROM balita $where ORDER BY nama_balita ASC");
     $data = [];
     while($row = $result->fetch_assoc()) {
         $data[] = $row;
@@ -15,7 +21,6 @@ if ($method === 'GET') {
 elseif ($method === 'POST') {
     $data = json_decode(file_get_contents("php://input"), true);
     
-    // Check if it's an UPDATE (PUT is sometimes blocked by shared hosting, so we use POST with an action flag)
     if (isset($data['action']) && $data['action'] === 'update') {
         $id_balita = $data['id_balita'];
         $nama_balita = $data['nama_balita'];
@@ -23,9 +28,10 @@ elseif ($method === 'POST') {
         $jenis_kelamin = $data['jenis_kelamin'];
         $nama_ortu = $data['nama_ortu'];
         $alamat = $data['alamat'] ?? '';
+        $lingkungan = $data['lingkungan'] ?? '';
         
-        $stmt = $conn->prepare("UPDATE balita SET nama_balita=?, tgl_lahir=?, jenis_kelamin=?, nama_ortu=?, alamat=? WHERE id_balita=?");
-        $stmt->bind_param("sssssi", $nama_balita, $tgl_lahir, $jenis_kelamin, $nama_ortu, $alamat, $id_balita);
+        $stmt = $conn->prepare("UPDATE balita SET nama_balita=?, tgl_lahir=?, jenis_kelamin=?, nama_ortu=?, alamat=?, lingkungan=? WHERE id_balita=?");
+        $stmt->bind_param("ssssssi", $nama_balita, $tgl_lahir, $jenis_kelamin, $nama_ortu, $alamat, $lingkungan, $id_balita);
         
         if ($stmt->execute()) {
             echo json_encode(["success" => true, "message" => "Data berhasil diupdate"]);
@@ -51,9 +57,10 @@ elseif ($method === 'POST') {
         $jenis_kelamin = $data['jenis_kelamin'];
         $nama_ortu = $data['nama_ortu'];
         $alamat = $data['alamat'] ?? '';
+        $lingkungan = $data['lingkungan'] ?? '';
         
-        $stmt = $conn->prepare("INSERT INTO balita (nama_balita, tgl_lahir, jenis_kelamin, nama_ortu, alamat) VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param("sssss", $nama_balita, $tgl_lahir, $jenis_kelamin, $nama_ortu, $alamat);
+        $stmt = $conn->prepare("INSERT INTO balita (nama_balita, tgl_lahir, jenis_kelamin, nama_ortu, alamat, lingkungan) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("ssssss", $nama_balita, $tgl_lahir, $jenis_kelamin, $nama_ortu, $alamat, $lingkungan);
         
         if ($stmt->execute()) {
             echo json_encode(["success" => true, "message" => "Data berhasil ditambahkan"]);
